@@ -27,9 +27,9 @@ For "make a clock app", **build the default immediately**, then offer changes. O
 
 | Option | Default | Where |
 |---|---|---|
-| Title | CLOCK | `CONFIG.title` (use an original name for anything published) |
+| Title | Tick Clock | `CONFIG.title` (use an original name for anything published) |
 | Tabs | All five | Hide a tab by removing its `nav` button and `section` (keep the IDs others rely on: test after) |
-| Theme | Dark | `DEFAULTS.theme`; add a theme to `THEMES` + a `[data-theme]` CSS block |
+| Theme | Light (shared Mini Me look) | `DEFAULTS.theme`; the shared look lives in the `<style id="mm-look">` block; add a theme to `THEMES` + a `[data-theme]` CSS block |
 | 12/24-hour | 12-hour | `DEFAULTS.h24` (Australia/US usually 12h; much of Europe 24h) |
 | Timer presets | 1, 3, 5, 10, 15, 30 min, 1 h | `CONFIG.timerPresets` (seconds) |
 | Default cities | London, New York, Tokyo | `CONFIG.defaultCities` (IANA zone names) |
@@ -48,7 +48,8 @@ Change `CONFIG.storageKey` for every customised build, so two builds on one devi
   - Snoozed alarms appear in the list with a Cancel button.
 - **Timer:** set h/m/s or tap a preset (which starts straight away), with an optional label. Progress ring, the time it will end ("🔔 7:03 AM"), Pause/Resume, Reset and +1 min. When it ends it rings with Stop and +1 min. If it finished more than 15 min ago while the app was closed, it shows a message instead of ringing.
 - **Stopwatch:** Start/Stop/Resume, Lap, Reset, shown to the hundredth of a second. Laps show the lap time and the running total, with the fastest and slowest highlighted. It keeps counting after the app is closed.
-- **Settings (⚙):** 24-hour time, seconds, analog face, theme (Dark/Light/Sunset/High contrast), default sound with a Test sound button, volume, snooze length, vibration, keep the screen on (Clock tab), and week starts Monday.
+- **Look:** the shared look of the user's connected apps (Mini Me, Calendar, Project manager): mint background, green header with the app icon and a round white settings cog (the only header button), white cards, a white bottom bar where the current tab is a green pill, Fredoka + Manrope (bundled in `assets/fonts/`).
+- **Settings (cog):** 24-hour time, seconds, analog face, theme (Light/Dark/Sunset/High contrast), default sound with a Test sound button, volume, snooze length, vibration, keep the screen on (Clock tab), week starts Monday, and **How to use** (the help sheet, with Back to settings).
 - **Keys:** 1–5 switch tabs · Space start/pause (Timer, Stopwatch) · L lap · R reset · N nightstand · Esc close or stop ringing.
 - **Native bridge (`syncNative`):** when the page runs inside the Capacitor app, it creates an Android "alarms" channel and schedules every enabled alarm (the next 7 days), any snoozes and the running timer as local notifications. It reschedules whenever anything changes. In a browser it does nothing and the Alarm tab says alarms only ring while the page is open. `CONFIG.onAlarmsChanged(alarms)` is a hook for custom native code.
 
@@ -69,7 +70,7 @@ Edit `CONFIG`, `DEFAULTS`, `THEMES` and `SOUNDS` at the top of the script. To ad
 `python3 tests/test_template.py [file]` runs 51 checks in Chrome using Playwright's fake clock. They cover alarms ringing at the exact minute, snooze, one-off alarms turning off, weekday alarms staying silent on Saturday, missed-alarm grace, timer pause/reload/ring/+1 min, stopwatch laps, world-clock offsets (Perth, Tokyo, Sydney daylight saving, India +5:30), keyboard shortcuts, themes, corrupted saved data, no horizontal overflow at 320–1280 px wide, and the native scheduling bridge (mocked). **All must pass.** Also look at screenshots of each tab after visual changes.
 
 ## Step 2b: Web version (installable from a phone browser)
-`python3 scripts/build_web.py assets/clock-template.html docs --name "Tick Clock" [--back-url "https://…/Ai-Tools/index.html#apps" --back-label "Ai-Tools"]`, then test it with `python3 tests/test_web.py docs` (12 checks).
+`python3 scripts/build_web.py assets/clock-template.html docs --name "Tick Clock" [--back-url "https://…/Ai-Tools/index.html#apps" --back-label "Ai-Tools"]`, then test it with `python3 tests/test_web.py docs` (16 checks).
 - **Give each app its own site** (its own repo or `/docs` folder with GitHub Pages). An app in a sub-folder of another installed web app, such as `Ai-Tools/apps/…`, opens inside that app's window on Android and can't get its own home-screen icon. The site's Apps card then links to the app's own address.
 - The build switches on `CONFIG.installPrompt`. In a phone browser a **Get the app** sheet appears:
   - **Android Chrome:** a real Install button.
@@ -119,4 +120,4 @@ Note: in a browser, alarms ring only while the page is open; the app version rin
 7. "Make it look exactly like the iPhone Clock app." *(decline copying; offer an original design)*
 
 ---
-**Files:** `assets/clock-template.html` (v0.1) · `assets/app/` (`patch-native.mjs`, `PrivacyInfo.xcprivacy`, `docs/`) · `scripts/build_app_package.py` · `tests/test_template.py` · `references/mobile-release.md`
+**Files:** `assets/clock-template.html` (v0.2) · `assets/icon.svg` + `icon-maskable.svg` · `assets/fonts/` · `scripts/build_web.py` · `tests/test_web.py` · `assets/app/` (`patch-native.mjs`, `PrivacyInfo.xcprivacy`, `docs/`) · `scripts/build_app_package.py` · `tests/test_template.py` · `references/mobile-release.md`
