@@ -36,7 +36,7 @@ def main():
         assert n == 1, pat
     sub(r"serviceWorker:\s*false", "serviceWorker: true")
     sub(r"installPrompt:\s*false", "installPrompt: true")
-    sub(r'title:\s*"[^"]*"', 'title: ' + json.dumps(a.name.upper()[:24]))
+    sub(r'title:\s*"[^"]*"', 'title: ' + json.dumps(a.name[:24]))
     sub(r'storageKey:\s*"[^"]*"', f'storageKey: "{slug}.web.v1"')
     if a.back_url:
         sub(r"backLink:\s*null", "backLink: " + json.dumps({"url": a.back_url, "label": a.back_label}))
@@ -56,14 +56,14 @@ def main():
     manifest = {"id": "./", "name": a.name, "short_name": a.name[:12],
                 "description": "Clock, world clock, alarms, timer and stopwatch. Works offline.",
                 "start_url": "./?app=1", "scope": "./", "display": "standalone", "orientation": "any",
-                "background_color": "#0e1116", "theme_color": "#0e1116",
+                "background_color": "#eefaf1", "theme_color": "#127a37",
                 "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
                           {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
                           {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
     (out / "manifest.webmanifest").write_text(json.dumps(manifest, indent=2) + "\n", newline="\n")
     (out / "sw.js").write_text(f"""// Offline copy for the web version (not used inside the store apps)
-const CACHE = '{slug}-v3';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
+const CACHE = '{slug}-v4';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'fonts/fredoka.woff2', 'fonts/manrope.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('{slug}-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // Network first: the newest version when online, the saved copy when offline.
@@ -74,6 +74,9 @@ self.addEventListener('fetch', e => {{
     .catch(() => caches.match(e.request, {{ ignoreSearch: true }}).then(r => r || caches.match('index.html'))));
 }});
 """, newline="\n")
+    fonts = pathlib.Path(__file__).resolve().parent.parent / "assets" / "fonts"
+    if fonts.exists():
+        shutil.copytree(fonts, out / "fonts", dirs_exist_ok=True)
     (out / ".nojekyll").write_text("")
     print(f"Web build of {a.name} in {out}")
 

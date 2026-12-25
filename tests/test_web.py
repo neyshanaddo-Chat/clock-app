@@ -34,7 +34,7 @@ try:
         check("iphone: Share → Add to Home Screen steps", pg.is_visible("#mInstall") and "Add to Home Screen" in pg.inner_text("#installHow"))
         pg.check("#installNever"); pg.click("#installLater")
         pg.goto(U); pg.wait_for_timeout(1200)
-        check("never show again respected", not pg.is_visible("#mInstall") and pg.is_visible("#btnInstall"))
+        check("never show again respected", not pg.is_visible("#mInstall"))
         pg.goto(U + "?install=1"); pg.wait_for_timeout(1200)
         check("?install=1 (Download button) always shows it", pg.is_visible("#mInstall"))
         c.close()
@@ -45,11 +45,20 @@ try:
         c.close()
         # Installed (own manifest start_url ?app=1): no offer, no back link
         c = ctx(AND); pg = c.new_page(); pg.add_init_script(STANDALONE); pg.goto(U + "?app=1"); pg.wait_for_timeout(1200)
-        check("installed app: no offer, no install button", not pg.is_visible("#mInstall") and not pg.is_visible("#btnInstall"))
+        check("installed app: no offer", not pg.is_visible("#mInstall"))
         c.close()
         # Plain visit (not from Ai-Tools): no back link
         c = ctx(AND); pg = c.new_page(); pg.goto(U); pg.wait_for_timeout(800)
         check("no back link on a direct visit", not pg.is_visible("#backLink"))
+        c.close()
+        # Header has only the settings cog; How to use lives in Settings
+        c = ctx(AND); pg = c.new_page(); pg.add_init_script(STANDALONE); pg.goto(U + "?app=1"); pg.wait_for_timeout(800)
+        check("header: no download or ? button", pg.locator("#btnInstall, #btnHelp").count() == 0 and pg.is_visible("#btnSettings"))
+        pg.click("#btnSettings"); pg.click("#sHelp")
+        check("How to use opens from Settings", pg.is_visible("#mHelp"))
+        pg.click("#helpBack")
+        check("Back to settings", pg.is_visible("#mSettings"))
+        check("light theme by default", pg.evaluate("document.body.dataset.theme") == "light")
         c.close(); b.close()
 finally:
     srv.terminate()

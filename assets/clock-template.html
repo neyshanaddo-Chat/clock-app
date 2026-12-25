@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1116">
+<meta name="theme-color" content="#127a37">
 <meta name="description" content="Clock, world clock, alarms, timer and stopwatch in one simple app.">
 <title>Clock</title>
-<!-- clock-template v0.1 -->
+<!-- clock-template v0.2: shared look with Mini Me, Calendar and Project manager -->
 <style>
 :root{
   --bg:#0e1116; --panel:#171b22; --panel2:#1f2530; --text:#e9edf3; --muted:#8b95a5;
@@ -133,21 +133,70 @@ header .icons button.install{font-size:.85rem;border:1px dashed var(--accent);co
 .toast.on{display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
+<style id="mm-look">
+/* Shared look of the connected apps (Mini Me, Calendar, Project manager) */
+@font-face{font-family:Manrope;src:url(fonts/manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap}
+:root,[data-theme="light"]{--bg:#eefaf1;--panel:#fff;--panel2:color-mix(in srgb,#127a37 10%,#fff);--text:#202a24;--muted:color-mix(in srgb,#202a24 74%,#fff);--accent:#127a37;--accent2:#d6321f;--danger:#d6321f;--line:color-mix(in srgb,#202a24 14%,#fff);--deep:color-mix(in srgb,#127a37 72%,black);
+ --font:Manrope,system-ui,-apple-system,sans-serif;--digits:Fredoka,Manrope,system-ui,sans-serif;color-scheme:light}
+[data-theme="dark"]{--bg:#10231a;--panel:color-mix(in srgb,#f0f8f3 7%,#10231a);--panel2:color-mix(in srgb,#127a37 32%,color-mix(in srgb,#f0f8f3 7%,#10231a));--text:#f0f8f3;--muted:color-mix(in srgb,#f0f8f3 70%,#10231a);--accent:#127a37;--accent2:#ff8a5c;--line:color-mix(in srgb,#f0f8f3 14%,#10231a);color-scheme:dark}
+body{font-weight:500}
+h1,h2,h3,#bigTime,#swTime,#timerText,.alarm .t,.city .t,#ringTitle,#nightTime{font-family:Fredoka,Manrope,system-ui,sans-serif;font-weight:600}
+#bigTime{font-weight:500}
+header{position:sticky;top:0;z-index:10;min-height:68px;padding:calc(env(safe-area-inset-top) + 8px) 14px 10px;background:linear-gradient(120deg,var(--deep,#0d5827),#127a37);color:#fff;gap:12px}
+header .row{gap:12px!important}
+header .appicon{width:44px;height:44px;border-radius:22%;display:block;flex:none}
+header h1{font-size:23px;letter-spacing:0;text-transform:none;color:#fff}
+header .icons button{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;background:#fff;color:#202a24;box-shadow:0 3px 0 #0003;display:grid;place-items:center}
+header .icons button svg{width:26px;height:26px}
+header .icons{gap:8px}
+input[type=range]{accent-color:#127a37;border:0;min-height:30px}
+.back{color:#fff}
+button{border-radius:14px;background:var(--panel2);font-weight:800;box-shadow:0 3px 0 var(--line)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button.primary{background:var(--accent);color:#fff}
+button.danger{background:var(--danger);color:#fff}
+button.ghost{background:var(--panel2);border:0}
+.card{border:0;border-radius:20px;box-shadow:0 3px 0 var(--line)}
+input,select{border:1px solid color-mix(in srgb,var(--text) 50%,var(--panel));border-radius:14px;background:var(--panel);min-height:50px}
+main{padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;inset:auto 0 0;z-index:20;display:flex;justify-content:center;gap:4px;height:calc(72px + env(safe-area-inset-bottom));padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+nav.tabs button{flex:1;max-width:160px;min-height:0;border-radius:14px;box-shadow:none;background:none;color:var(--muted);font-size:13px;font-weight:700;gap:2px;padding:4px 2px}
+nav.tabs button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-selected="true"]{background:linear-gradient(color-mix(in srgb,#127a37 90%,white),#127a37);color:#fff;font-weight:800}
+#analog .face{fill:var(--panel);stroke:var(--text);stroke-width:5}
+#analog .tick{stroke:var(--text)}
+#analog .hand-s{stroke:var(--accent2)}
+#clockFace{padding-top:8px}
+.clockcard{background:var(--panel);border-radius:20px;box-shadow:0 3px 0 var(--line);padding:18px 12px 16px;margin-top:4px}
+#nextAlarm{background:var(--panel2);color:var(--text);font-weight:700;border-radius:12px;padding:6px 12px}
+#nextAlarm:empty{display:none}
+.switch{background:var(--line);box-shadow:none}
+.switch[aria-checked="true"]{background:var(--accent)}
+.days button[aria-pressed="true"]{color:#fff}
+#timerRing .fgc{stroke:var(--accent)}
+#laps li.best{color:var(--accent);font-weight:800}
+.sheet{border-radius:26px 26px 0 0;padding:0 0 calc(18px + env(safe-area-inset-bottom))}
+.sheet>h2{position:sticky;top:0;z-index:2;margin:0 0 6px;padding:14px 16px;background:#127a37;color:#fff;font-size:23px;border-radius:26px 26px 0 0}
+.sheet>*:not(h2){margin-left:16px;margin-right:16px}
+@media(min-width:700px){.sheet,.sheet>h2{border-radius:26px}}
+#ring{background:var(--bg)}#ringTitle{color:var(--accent)}
+#night{background:#000}#nightTime{color:#4ade80}
+.toast{background:var(--text);color:var(--bg);border:0;bottom:calc(88px + env(safe-area-inset-bottom))}
+</style>
 </head>
-<body data-theme="dark">
+<body data-theme="light">
 <header>
-  <div class="row" style="gap:6px;flex-wrap:nowrap;min-width:0"><a id="backLink" class="back" hidden></a><h1 id="appTitle">CLOCK</h1></div>
+  <div class="row" style="gap:6px;flex-wrap:nowrap;min-width:0"><a id="backLink" class="back" hidden></a><img class="appicon" src="icons/icon-192.png" alt="" onerror="this.remove()"><h1 id="appTitle">Tick Clock</h1></div>
   <div class="icons">
-    <button id="btnInstall" class="install" hidden>⬇ Install</button>
-    <button id="btnHelp" aria-label="How to use">?</button>
-    <button id="btnSettings" aria-label="Settings">⚙</button>
+    <button id="btnSettings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#202a24" stroke-width="4.2" stroke-linecap="round"><path d="M12 2.8v18.4M2.8 12h18.4M5.5 5.5l13 13M18.5 5.5l-13 13"/></g><circle cx="12" cy="12" r="7" fill="#202a24"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg></button>
   </div>
 </header>
 
 <main>
   <!-- CLOCK -->
   <section class="view active" id="view-clock" aria-label="Clock">
-    <div id="clockFace">
+    <div id="clockFace" class="clockcard">
       <svg id="analog" viewBox="0 0 200 200" aria-hidden="true">
         <circle class="face" cx="100" cy="100" r="96"/>
         <g id="ticks"></g>
@@ -215,11 +264,11 @@ header .icons button.install{font-size:.85rem;border:1px dashed var(--accent);co
 </main>
 
 <nav class="tabs" role="tablist">
-  <button role="tab" data-view="clock" aria-selected="true"><span class="ic">🕒</span>Clock</button>
-  <button role="tab" data-view="world" aria-selected="false"><span class="ic">🌍</span>World</button>
-  <button role="tab" data-view="alarm" aria-selected="false"><span class="ic">⏰</span>Alarm</button>
-  <button role="tab" data-view="timer" aria-selected="false"><span class="ic">⏳</span>Timer</button>
-  <button role="tab" data-view="stopwatch" aria-selected="false"><span class="ic">⏱</span>Stopwatch</button>
+  <button role="tab" data-view="clock" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Clock</button>
+  <button role="tab" data-view="world" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>World</button>
+  <button role="tab" data-view="alarm" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1.5M5 4 2.5 6.5M19 4l2.5 2.5M7.5 19.5 6 21M16.5 19.5 18 21"/></svg>Alarm</button>
+  <button role="tab" data-view="timer" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3v4l4 5-4 5v4M16 3v4l-4 5 4 5v4"/></svg>Timer</button>
+  <button role="tab" data-view="stopwatch" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 14V10M10 3h4M12 3v4M18.5 7.5 20 6"/></svg>Stopwatch</button>
 </nav>
 
 <!-- Nightstand -->
@@ -268,6 +317,7 @@ header .icons button.install{font-size:.85rem;border:1px dashed var(--accent);co
     <div class="setrow"><span>Vibrate when ringing</span><button class="switch" id="sVib" role="switch" aria-checked="true" aria-label="Vibrate when ringing"></button></div>
     <div class="setrow"><span>Keep screen on (Clock tab)</span><button class="switch" id="sWake" role="switch" aria-checked="false" aria-label="Keep screen on"></button></div>
     <div class="setrow"><span>Week starts on Monday</span><button class="switch" id="sMon" role="switch" aria-checked="true" aria-label="Week starts on Monday"></button></div>
+    <div class="setrow"><span>How to use</span><button id="sHelp" class="ghost">Open</button></div>
     <div class="row spread" style="margin-top:14px">
       <button id="sTest" class="ghost">🔊 Test sound</button>
       <button class="primary" data-close>Done</button>
@@ -286,7 +336,7 @@ header .icons button.install{font-size:.85rem;border:1px dashed var(--accent);co
     <p><b>Stopwatch</b>: Start, Lap, Stop and Reset. Fastest lap is highlighted.</p>
     <p class="muted small">Keys: 1–5 switch tabs · Space start/pause · L lap · R reset · N nightstand · Esc close.</p>
     <p class="muted small" id="helpWebNote"></p>
-    <div class="controls"><button class="primary" data-close>Got it</button></div>
+    <div class="controls"><button class="primary" id="helpBack">Back to settings</button></div>
   </div>
 </div>
 
@@ -319,7 +369,7 @@ header .icons button.install{font-size:.85rem;border:1px dashed var(--accent);co
 "use strict";
 /* ===================== CONFIG (customise per build) ===================== */
 const CONFIG = {
-  title: "CLOCK",
+  title: "Tick Clock",
   storageKey: "clockapp.v1",          // change per customised build
   ringMinutes: 10,                     // alarm/timer auto-silences after this
   missedGraceSec: 90,                  // an alarm missed by up to this long (tab asleep) still rings
@@ -332,10 +382,10 @@ const CONFIG = {
   onAlarmsChanged: null                // optional hook(alarms) e.g. for custom native scheduling
 };
 const DEFAULTS = {
-  h24: false, seconds: true, analog: true, theme: "dark", sound: "chime", volume: 70,
+  h24: false, seconds: true, analog: true, theme: "light", sound: "chime", volume: 70,
   snooze: 9, vibrate: true, wake: false, monday: true
 };
-const THEMES = { dark: "Dark", light: "Light", sunset: "Sunset", contrast: "High contrast" };
+const THEMES = { light: "Light", dark: "Dark", sunset: "Sunset", contrast: "High contrast" };
 const SOUNDS = { chime: "Chime", beep: "Classic beep", gentle: "Gentle rise", digital: "Digital" };
 const SNOOZES = [1, 3, 5, 9, 10, 15, 20, 30];
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -860,7 +910,7 @@ $("#sSnooze").innerHTML = SNOOZES.map(n => `<option value="${n}">${n} min</optio
 const SWITCHES = { s24: "h24", sSec: "seconds", sAnalog: "analog", sVib: "vibrate", sWake: "wake", sMon: "monday" };
 function applySettings() {
   document.body.dataset.theme = S.settings.theme;
-  const tc = { dark: "#0e1116", light: "#f5f6f8", sunset: "#1a1020", contrast: "#000000" }[S.settings.theme];
+  const tc = { dark: "#10231a", light: "#127a37", sunset: "#1a1020", contrast: "#000000" }[S.settings.theme];
   document.querySelector('meta[name="theme-color"]').setAttribute("content", tc);
   for (const id in SWITCHES) $("#" + id).setAttribute("aria-checked", S.settings[SWITCHES[id]]);
   $("#sTheme").value = S.settings.theme; $("#sSound").value = S.settings.sound;
@@ -877,7 +927,8 @@ $("#sSnooze").onchange = e => { const v = +e.target.value; if (SNOOZES.includes(
 $("#sTest").onclick = () => playBar(S.settings.sound);
 $("#aSound").onchange = e => { if (SOUNDS[e.target.value]) playBar(e.target.value); };
 $("#btnSettings").onclick = () => openModal("#mSettings");
-$("#btnHelp").onclick = () => openModal("#mHelp");
+$("#sHelp").onclick = () => openModal("#mHelp");
+$("#helpBack").onclick = () => openModal("#mSettings");
 
 /* ===================== modals, tabs, keys ===================== */
 let openM = null, lastFocus = null;
@@ -941,7 +992,7 @@ const installable = () => CONFIG.installPrompt && (isTouch() || !!INST.evt) && !
 const installMode = () => standalone() ? "other-app" : INST.evt ? "prompt" : isIOS() ? "ios" : "menu";
 const NEVER_KEY = CONFIG.storageKey + ".installNever";
 function neverAgain() { try { return localStorage.getItem(NEVER_KEY) === "1"; } catch (e) { return false; } }
-function refreshInstallBtn() { $("#btnInstall").hidden = !installable(); }
+function refreshInstallBtn() {}  // no header button: the one-time "Get the app" offer stays
 function openInstall() {
   const mode = installMode(), right = $("#installRight"), how = $("#installHow");
   $("#installText").textContent = "Add " + (document.title || "this app") + " to your home screen. It opens like a normal app and works offline.";
@@ -975,7 +1026,6 @@ function maybeOfferInstall() {
   INST.shown = true; openInstall();
 }
 $("#installLater").onclick = closeInstall;
-$("#btnInstall").onclick = openInstall;
 if (CONFIG.installPrompt) {
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); INST.evt = e; refreshInstallBtn(); maybeOfferInstall(); });
   window.addEventListener("appinstalled", () => { INST.evt = null; refreshInstallBtn(); toast("Installed ✓"); });

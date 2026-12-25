@@ -30,7 +30,7 @@ def new_page(browser, start, viewport=(390, 844), tz="Australia/Perth", storage=
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)  # icons/ only exist in builds
     page.clock.install(time=start)
     if storage:
         page.add_init_script(f"localStorage.setItem('clockapp.v1', {storage!r})")
@@ -175,7 +175,7 @@ with sync_playwright() as p:
     bad = '{"settings":{"theme":"<x>","volume":999,"snooze":7},"cities":["Not/AZone","Asia/Tokyo"],"alarms":[{"h":99,"m":-4,"days":[9,1],"label":"\\u0007hi"}],"sw":{"laps":["x",5]}}'
     ctx, page, errors = new_page(b, T0, storage=bad)
     s = page.evaluate("__clock.S")
-    check("corrupt storage sanitised", s["settings"]["theme"] == "dark" and s["settings"]["volume"] == 100 and s["settings"]["snooze"] == 9
+    check("corrupt storage sanitised", s["settings"]["theme"] == "light" and s["settings"]["volume"] == 100 and s["settings"]["snooze"] == 9
           and s["cities"] == ["Asia/Tokyo"] and s["alarms"][0]["h"] == 23 and s["alarms"][0]["m"] == 0 and s["alarms"][0]["days"] == [1]
           and s["alarms"][0]["label"] == "hi" and s["sw"]["laps"] == [5], s)
     check("no errors with corrupt storage", not errors, "; ".join(errors))

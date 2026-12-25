@@ -49,6 +49,8 @@ def build_www(src, www, name, app_id):
     html = html.replace('<meta name="theme-color"', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/icon-180.png">\n<meta name="theme-color"', 1)
     www.mkdir(parents=True, exist_ok=True)
     (www / "index.html").write_text(html, encoding="utf-8")
+    if (SKILL / "assets" / "fonts").exists():
+        shutil.copytree(SKILL / "assets" / "fonts", www / "fonts", dirs_exist_ok=True)
     # syntax-check the script with node if available
     m = re.search(r"<script>(.*)</script>", html, flags=re.S)
     if shutil.which("node") and m:
@@ -60,7 +62,7 @@ def build_www(src, www, name, app_id):
             fail("app script has a syntax error:\n" + r.stderr)
     manifest = {
         "name": name, "short_name": name[:12], "start_url": "./index.html", "display": "standalone",
-        "background_color": "#0e1116", "theme_color": "#0e1116", "orientation": "any",
+        "background_color": "#eefaf1", "theme_color": "#127a37", "orientation": "any",
         "icons": [{"src": f"icons/icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png", "purpose": "any maskable"} for s in (192, 512)],
     }
     (www / "manifest.webmanifest").write_text(json.dumps(manifest, indent=2))
