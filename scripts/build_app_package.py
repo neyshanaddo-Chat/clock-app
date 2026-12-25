@@ -98,23 +98,38 @@ def draw_icon(size, accent, bg=(14, 17, 22), pad_frac=0.0):
     return im.resize((size, size), Image.LANCZOS)
 
 
+ICON_SVG = SKILL / "assets" / "icon.svg"
+ICON_MASK_SVG = SKILL / "assets" / "icon-maskable.svg"
+
+
+def render_icon(size, accent, maskable=False):
+    """The app icon at `size` px: assets/icon.svg via rsvg-convert, or the drawn fallback."""
+    from PIL import Image
+    import io
+    svg = ICON_MASK_SVG if maskable and ICON_MASK_SVG.exists() else ICON_SVG
+    if svg.exists() and shutil.which("rsvg-convert"):
+        png = subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), str(svg)], capture_output=True, check=True).stdout
+        return Image.open(io.BytesIO(png)).convert("RGB")
+    return draw_icon(size, hex_rgb(accent), pad_frac=0.06 if maskable else 0.0)
+
+
 def make_images(out, www, name, accent):
     from PIL import Image, ImageDraw, ImageFont
     acc = hex_rgb(accent)
     (www / "icons").mkdir(parents=True, exist_ok=True)
     for s in (180, 192, 512):
-        draw_icon(s, acc).save(www / "icons" / f"icon-{s}.png")
+        render_icon(s, accent).save(www / "icons" / f"icon-{s}.png")
     (out / "assets").mkdir(exist_ok=True)
-    draw_icon(1024, acc).save(out / "assets" / "icon.png")
+    render_icon(1024, accent).save(out / "assets" / "icon.png")
     splash = Image.new("RGB", (2732, 2732), (14, 17, 22))
-    ic = draw_icon(700, acc)
+    ic = render_icon(700, accent)
     splash.paste(ic, ((2732 - 700) // 2, (2732 - 700) // 2))
     splash.save(out / "assets" / "splash.png")
     st = out / "store"
     st.mkdir(exist_ok=True)
-    draw_icon(512, acc).save(st / "play-icon-512.png")
+    render_icon(512, accent).save(st / "play-icon-512.png")
     fg = Image.new("RGB", (1024, 500), (14, 17, 22))
-    fg.paste(draw_icon(360, acc), (70, 70))
+    fg.paste(render_icon(360, accent), (70, 70))
     dd = ImageDraw.Draw(fg)
     try:
         font = ImageFont.truetype("DejaVuSans-Bold.ttf", 64)

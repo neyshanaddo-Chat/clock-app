@@ -1,7 +1,7 @@
 ---
 name: clock-app
 description: Use when someone wants a clock, alarm clock, world clock, countdown timer or stopwatch app (or all of them in one), a customised/branded version, or wants it packaged for Google Play / the App Store — e.g. "make me a clock app", "alarm clock for my bedside tablet", "timer app in our café colours", "put my clock app on the app stores".
-status: DRAFT v0.1. All-in-one template (Clock + nightstand mode, World clock, Alarms with repeat/snooze, Timer, Stopwatch with laps), 4 themes, Capacitor 8 packaging with native alarm notifications. Template tested with 51 automated browser checks; not yet tested on real phones; not yet cleared for commercial release.
+status: DRAFT v0.1.1 (new green-and-white "tick" icon in assets/icon.svg). All-in-one template (Clock + nightstand mode, World clock, Alarms with repeat/snooze, Timer, Stopwatch with laps), 4 themes, Capacitor 8 packaging with native alarm notifications. Template tested with 51 automated browser checks; not yet tested on real phones; not yet cleared for commercial release.
 ---
 
 # Clock App Builder

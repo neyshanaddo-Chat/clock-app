@@ -15,7 +15,7 @@ sw.js (network-first offline copy), icons/, .nojekyll. Publish OUT_DIR with GitH
 import argparse, json, re, sys, pathlib, shutil, subprocess
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from build_app_package import draw_icon, hex_rgb  # noqa: E402
+from build_app_package import render_icon  # noqa: E402
 
 
 def main():
@@ -50,10 +50,9 @@ def main():
         chk = out.parent / f".{slug}-check.js"; chk.write_text(m.group(1))
         r = subprocess.run(["node", "--check", str(chk)], capture_output=True, text=True); chk.unlink()
         assert r.returncode == 0, r.stderr
-    acc = hex_rgb(a.color)
     for n, sz in [("icon-192", 192), ("icon-512", 512), ("apple-touch-icon", 180)]:
-        draw_icon(sz, acc).save(out / "icons" / f"{n}.png", optimize=True)
-    draw_icon(512, acc, pad_frac=0.06).save(out / "icons" / "maskable-512.png", optimize=True)
+        render_icon(sz, a.color).save(out / "icons" / f"{n}.png")
+    render_icon(512, a.color, maskable=True).save(out / "icons" / "maskable-512.png")
     manifest = {"id": "./", "name": a.name, "short_name": a.name[:12],
                 "description": "Clock, world clock, alarms, timer and stopwatch. Works offline.",
                 "start_url": "./?app=1", "scope": "./", "display": "standalone", "orientation": "any",
@@ -63,7 +62,7 @@ def main():
                           {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
     (out / "manifest.webmanifest").write_text(json.dumps(manifest, indent=2) + "\n", newline="\n")
     (out / "sw.js").write_text(f"""// Offline copy for the web version (not used inside the store apps)
-const CACHE = '{slug}-v1';
+const CACHE = '{slug}-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('{slug}-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
