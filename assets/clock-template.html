@@ -66,6 +66,7 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:700}
 #night.on{display:flex}
 #nightTime{color:var(--accent);font-size:clamp(4rem,24vw,16rem);font-weight:200}
 #nightDate{color:#777;font-size:clamp(1rem,3vw,1.8rem)}
+#nightLabel{color:#9aa;font-size:clamp(1.1rem,3.4vw,2rem);margin-bottom:4px;font-weight:700}
 #night .hint{position:absolute;bottom:calc(16px + var(--safe-b));color:#444;font-size:.85rem}
 /* World */
 .city{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -250,6 +251,7 @@ nav.tabs button[aria-selected="true"]{background:linear-gradient(color-mix(in sr
       <button id="tStart" class="primary">Start</button>
       <button id="tPlus" class="ghost" hidden>+1 min</button>
     </div>
+    <div class="controls"><button id="tNight" class="ghost" hidden>🌙 Nightstand mode</button></div>
   </section>
 
   <!-- STOPWATCH -->
@@ -273,6 +275,7 @@ nav.tabs button[aria-selected="true"]{background:linear-gradient(color-mix(in sr
 
 <!-- Nightstand -->
 <div id="night" role="dialog" aria-label="Nightstand clock">
+  <div id="nightLabel" hidden></div>
   <div id="nightTime" class="digits"></div>
   <div id="nightDate"></div>
   <div class="hint">Tap anywhere or press Esc to exit</div>
@@ -332,7 +335,7 @@ nav.tabs button[aria-selected="true"]{background:linear-gradient(color-mix(in sr
     <p><b>Clock</b>: the time and date. 🌙 Nightstand mode shows a big dim clock.</p>
     <p><b>World</b>: add cities to see their time and how far ahead or behind they are.</p>
     <p><b>Alarm</b>: add alarms, choose repeat days, snooze or stop when they ring.</p>
-    <p><b>Timer</b>: set a time or tap a preset, then Start.</p>
+    <p><b>Timer</b>: set a time or tap a preset, then Start. 🌙 Nightstand mode shows a big dim countdown.</p>
     <p><b>Stopwatch</b>: Start, Lap, Stop and Reset. Fastest lap is highlighted.</p>
     <p class="muted small">Keys: 1–5 switch tabs · Space start/pause · L lap · R reset · N nightstand · Esc close.</p>
     <p class="muted small" id="helpWebNote"></p>
@@ -523,6 +526,7 @@ function playBar(sound, intensity = 1) {
 /* ===================== ringing ===================== */
 let ringing = null; // {kind:"alarm"|"timer", alarmId?, label, sound, started}
 function startRing(r) {
+  if (r.kind === "timer" && nightMode === "timer" && $("#night").classList.contains("on")) setNight(false);
   if (ringing) stopRing(false);
   ringing = { ...r, started: now() };
   $("#ringIcon").textContent = r.kind === "timer" ? "⏳" : "⏰";
@@ -747,8 +751,19 @@ function renderClock() {
     $("#hS").style.display = S.settings.seconds ? "" : "none";
   }
   if ($("#night").classList.contains("on")) {
-    $("#nightTime").textContent = S.settings.h24 ? pad(h) + ":" + pad(m) : (h % 12 || 12) + ":" + pad(m);
-    $("#nightDate").textContent = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    const clockNow = S.settings.h24 ? pad(h) + ":" + pad(m) : (h % 12 || 12) + ":" + pad(m);
+    if (nightMode === "timer" && timerState() !== "idle") {
+      // Timer nightstand: big countdown, what it's for, when it ends, and the time now
+      const left = timerLeft(), st = timerState();
+      $("#nightLabel").hidden = !S.timer.label; $("#nightLabel").textContent = S.timer.label;
+      $("#nightTime").textContent = fmtDur(Math.ceil(left / 1000) * 1000);
+      const e = new Date(now() + left);
+      $("#nightDate").textContent = (st === "paused" ? "Paused" : "🔔 " + fmtHM(e.getHours(), e.getMinutes())) + " · now " + clockNow;
+    } else {
+      $("#nightLabel").hidden = true;
+      $("#nightTime").textContent = clockNow;
+      $("#nightDate").textContent = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    }
   }
 }
 function renderNextAlarm() {
@@ -765,13 +780,17 @@ async function updateWake() {
     else if (!want && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch (e) { wakeLock = null; }
 }
-function setNight(on) {
+let nightMode = "clock";   // "clock" or "timer"
+function setNight(on, mode = "clock") {
+  nightMode = mode;
+  $("#night").setAttribute("aria-label", mode === "timer" ? "Nightstand timer" : "Nightstand clock");
   $("#night").classList.toggle("on", on);
   if (on) { renderClock(); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} }
   else if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); }
   updateWake();
 }
 $("#btnNight").onclick = () => setNight(true);
+$("#tNight").onclick = () => setNight(true, "timer");
 $("#night").onclick = () => setNight(false);
 
 /* ===================== world view ===================== */
@@ -831,7 +850,7 @@ function renderTimer() {
   const st = timerState();
   $("#timerSetup").hidden = st !== "idle"; $("#timerRun").hidden = st === "idle";
   $("#tStart").textContent = st === "running" ? "Pause" : st === "paused" ? "Resume" : "Start";
-  $("#tReset").disabled = st === "idle"; $("#tPlus").hidden = st === "idle";
+  $("#tReset").disabled = st === "idle"; $("#tPlus").hidden = st === "idle"; $("#tNight").hidden = st === "idle";
   if (st !== "idle") {
     const left = timerLeft(), C = 2 * Math.PI * 88, frac = S.timer.dur ? clamp(left / S.timer.dur, 0, 1) : 0;
     $("#tArc").setAttribute("stroke-dasharray", C); $("#tArc").setAttribute("stroke-dashoffset", C * (1 - frac));
@@ -957,7 +976,7 @@ document.addEventListener("keydown", e => {
   if ($("#night").classList.contains("on")) { setNight(false); return; }
   if (/^[1-5]$/.test(e.key)) { show(VIEWS[+e.key - 1]); return; }
   const k = e.key.toLowerCase();
-  if (k === "n") { setNight(true); return; }
+  if (k === "n") { setNight(true, S.view === "timer" && timerState() !== "idle" ? "timer" : "clock"); return; }
   if (e.key === " " && tag !== "button") {
     if (S.view === "timer") { e.preventDefault(); timerToggle(); }
     else if (S.view === "stopwatch") { e.preventDefault(); swToggle(); }
@@ -1055,7 +1074,7 @@ setupBackLink(); refreshInstallBtn(); setTimeout(maybeOfferInstall, 600);
 if (CONFIG.serviceWorker && "serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 // TEST-HOOK-START
-window.__clock = { S, CONFIG, nextFire, checkAlarms, startRing, stopRing, save, load, offsetMin, show, renderAlarms, renderWorld, getRinging: () => ringing, INST, openInstall, installMode };
+window.__clock = { S, CONFIG, nextFire, checkAlarms, startRing, stopRing, save, load, offsetMin, show, renderAlarms, renderWorld, getRinging: () => ringing, INST, openInstall, installMode, nightMode: () => nightMode };
 // TEST-HOOK-END
 </script>
 </body>

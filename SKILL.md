@@ -1,7 +1,7 @@
 ---
 name: clock-app
 description: Use when someone wants a clock, alarm clock, world clock, countdown timer or stopwatch app (or all of them in one), a customised/branded version, or wants it packaged for Google Play / the App Store — e.g. "make me a clock app", "alarm clock for my bedside tablet", "timer app in our café colours", "put my clock app on the app stores".
-status: DRAFT v0.2 (shared look with Mini Me, Calendar and Project manager; doodle-style digital alarm clock icon; header has only Settings, How to use is in Settings; light theme by default). All-in-one template (Clock + nightstand mode, World clock, Alarms with repeat/snooze, Timer, Stopwatch with laps), 4 themes, Capacitor 8 packaging with native alarm notifications. Template tested with 51 automated browser checks; not yet tested on real phones; not yet cleared for commercial release.
+status: DRAFT v0.2 (shared look with Mini Me, Calendar and Project manager; doodle-style digital alarm clock icon; header has only Settings, How to use is in Settings; light theme by default). All-in-one template (Clock + nightstand mode, World clock, Alarms with repeat/snooze, Timer, Stopwatch with laps), 4 themes, Capacitor 8 packaging with native alarm notifications. Template tested with 55 automated browser checks; not yet tested on real phones; not yet cleared for commercial release.
 ---
 
 # Clock App Builder
@@ -46,7 +46,7 @@ Change `CONFIG.storageKey` for every customised build, so two builds on one devi
   - The list shows "in 2 h 5 min" and an on/off switch. Tap an alarm to edit or delete it.
   - The ringing screen has Snooze (1–30 min) and Stop. It vibrates and goes quiet by itself after 10 min (`CONFIG.ringMinutes`).
   - Snoozed alarms appear in the list with a Cancel button.
-- **Timer:** set h/m/s or tap a preset (which starts straight away), with an optional label. Progress ring, the time it will end ("🔔 7:03 AM"), Pause/Resume, Reset and +1 min. When it ends it rings with Stop and +1 min. If it finished more than 15 min ago while the app was closed, it shows a message instead of ringing.
+- **Timer:** set h/m/s or tap a preset (which starts straight away), with an optional label. **🌙 Nightstand mode** (button, or N on the Timer tab) shows a big dim countdown with the label, ring time and current time; it closes itself when the timer rings. Progress ring, the time it will end ("🔔 7:03 AM"), Pause/Resume, Reset and +1 min. When it ends it rings with Stop and +1 min. If it finished more than 15 min ago while the app was closed, it shows a message instead of ringing.
 - **Stopwatch:** Start/Stop/Resume, Lap, Reset, shown to the hundredth of a second. Laps show the lap time and the running total, with the fastest and slowest highlighted. It keeps counting after the app is closed.
 - **Look:** the shared look of the user's connected apps (Mini Me, Calendar, Project manager): mint background, green header with the app icon and a round white settings cog (the only header button), white cards, a white bottom bar where the current tab is a green pill, Fredoka + Manrope (bundled in `assets/fonts/`).
 - **Settings (cog):** 24-hour time, seconds, analog face, theme (Light/Dark/Sunset/High contrast), default sound with a Test sound button, volume, snooze length, vibration, keep the screen on (Clock tab), week starts Monday, and **How to use** (the help sheet, with Back to settings).
@@ -67,7 +67,7 @@ Edit `CONFIG`, `DEFAULTS`, `THEMES` and `SOUNDS` at the top of the script. To ad
 - Keep the `TEST-HOOK-START` / `TEST-HOOK-END` markers. The build removes that block and fails if the hook is still there.
 
 ## Step 2: Test before delivering
-`python3 tests/test_template.py [file]` runs 51 checks in Chrome using Playwright's fake clock. They cover alarms ringing at the exact minute, snooze, one-off alarms turning off, weekday alarms staying silent on Saturday, missed-alarm grace, timer pause/reload/ring/+1 min, stopwatch laps, world-clock offsets (Perth, Tokyo, Sydney daylight saving, India +5:30), keyboard shortcuts, themes, corrupted saved data, no horizontal overflow at 320–1280 px wide, and the native scheduling bridge (mocked). **All must pass.** Also look at screenshots of each tab after visual changes.
+`python3 tests/test_template.py [file]` runs 55 checks in Chrome using Playwright's fake clock. They cover alarms ringing at the exact minute, snooze, one-off alarms turning off, weekday alarms staying silent on Saturday, missed-alarm grace, timer pause/reload/ring/+1 min, stopwatch laps, world-clock offsets (Perth, Tokyo, Sydney daylight saving, India +5:30), keyboard shortcuts, themes, corrupted saved data, no horizontal overflow at 320–1280 px wide, and the native scheduling bridge (mocked). **All must pass.** Also look at screenshots of each tab after visual changes.
 
 ## Step 2b: Web version (installable from a phone browser)
 `python3 scripts/build_web.py assets/clock-template.html docs --name "Tick Clock" [--back-url "https://…/Ai-Tools/index.html#apps" --back-label "Ai-Tools"]`, then test it with `python3 tests/test_web.py docs` (16 checks).
